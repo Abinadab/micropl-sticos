@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Microplásticos — El Enemigo Invisible</title>
+<meta name="description" content="Página informativa sobre microplásticos con podcast incrustado, animaciones, partículas y gráficos interactivos." />
+
+<!--
+  Single-file responsive landing.
+  Place podcast.mp3 in same folder.
+-->
+
+<style>
+  /* ---------- RESET ---------- */
+  :root{
+    --bg:#0b1a26;
+    --card:#071824;
+    --muted:#9fb9cf;
+    --accent:#2dd4bf;
+    --accent-2:#60a5fa;
+    --glass: rgba(255,255,255,0.04);
+    --glass-2: rgba(255,255,255,0.02);
+  }
+  [data-theme="light"]{
+    --bg:#eaf6fb;
+    --card:#ffffff;
+    --muted:#365b73;
+    --accent:#0f766e;
+    --accent-2:#0369a1;
+    --glass: rgba(10,20,30,0.03);
+    --glass-2: rgba(10,20,30,0.01);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body,#root{height:100%}
+  body{
+    font-family: Inter, "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+    background: radial-gradient(ellipse at top left, rgba(16,52,73,0.18), transparent 20%),
+                linear-gradient(180deg,var(--bg), #02121a 120%);
+    color: #e6f2f8;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.5;
+    overflow-x:hidden;
+    transition: background 350ms ease, color 350ms ease;
+    padding-bottom:80px;
+  }
+
+  a{color:var(--accent); text-decoration:none}
+  a:hover{opacity:0.9}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:fixed;left:0;right:0;top:12px;margin:auto;z-index:1200;
+    max-width:1200px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;
+    backdrop-filter: blur(6px); background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border-radius:12px;box-shadow:0 6px 24px rgba(2,10,18,0.4);
+  }
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{
+    width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:#042024;
+    box-shadow:0 6px 14px rgba(8,25,30,0.35);
+  }
+  .brand h1{font-size:16px;letter-spacing:-0.2px}
+  .nav-links{display:flex;gap:16px;align-items:center}
+  .nav-links a{font-size:14px;padding:8px 10px;border-radius:8px}
+  .cta{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#012; padding:10px 14px;border-radius:10px;font-weight:600;box-shadow:0 6px 20px rgba(2,10,18,0.45)}
+  .theme-toggle{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px;border-radius:10px;cursor:pointer;color:var(--muted)}
+  .hamburger{display:none}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    height:92vh;display:grid;grid-template-columns:1fr;align-items:center;padding:40px 20px;
+    max-width:1200px;margin:80px auto 20px;gap:24px;position:relative;z-index:10;
+  }
+  .hero-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;align-items:center}
+  .h-left{grid-column:1 / span 7; padding:26px;background:linear-gradient(180deg,var(--glass),var(--glass-2));border-radius:16px;backdrop-filter: blur(6px);box-shadow:0 12px 40px rgba(2,10,18,0.4)}
+  .h-right{grid-column:8 / span 5;position:relative;display:flex;align-items:center;justify-content:center}
+  .eyebrow{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .title{font-size:38px;line-height:1.03;margin-bottom:12px}
+  .lead{color:var(--muted);margin-bottom:18px}
+  .buttons{display:flex;gap:12px}
+  .btn{padding:12px 16px;border-radius:12px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(2,10,18,0.35)}
+  .btn-play{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#012}
+  .btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+  /* Decorative card on right */
+  .card{
+    width:100%;max-width:420px;border-radius:18px;padding:18px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);
+    box-shadow:0 12px 40px rgba(2,10,18,0.45);border:1px solid rgba(255,255,255,0.03);
+    overflow:hidden;
+  }
+  .wave-visual{height:260px;background:linear-gradient(180deg, rgba(8,30,40,0.08), transparent);border-radius:12px;position:relative;overflow:hidden}
+
+  /* particle canvas overlay inside right card */
+  #particles{position:absolute;inset:0;pointer-events:none}
+
+  /* ---------- SECTIONS ---------- */
+  main{max-width:1200px;margin:0 auto;padding:6px 20px 120px}
+  .section{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent); padding:28px;border-radius:14px;margin-bottom:20px;backdrop-filter: blur(4px)}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card-sm{padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.03)}
+  h2{font-size:22px;margin-bottom:10px}
+  p{color:var(--muted)}
+
+  /* ---------- AUDIO PLAYER ---------- */
+  .player{
+    display:flex;gap:14px;align-items:center;padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  }
+  .playbtn{width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#052425;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(2,10,18,0.45)}
+  .progress{flex:1;height:10px;background:rgba(255,255,255,0.05);border-radius:8px;overflow:hidden;position:relative;cursor:pointer}
+  .progress > .bar{height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));width:0%}
+  .time{font-size:12px;color:var(--muted);min-width:56px;text-align:right}
+
+  /* ---------- CHARTS ---------- */
+  .charts{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+  .chart-card{flex:1;min-width:260px;padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.03)}
+  canvas{width:100%!important;height:180px!important;display:block}
+
+  /* ---------- SCROLL & TO TOP ---------- */
+  .to-top{position:fixed;right:20px;bottom:24px;width:52px;height:52px;border-radius:14px;background:linear-gradient(180deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#012;cursor:pointer;box-shadow:0 10px 30px rgba(2,10,18,0.45);z-index:1300}
+
+  /* ---------- FOOTER ---------- */
+  footer{margin-top:30px;padding:24px;text-align:center;color:var(--muted)}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:980px){
+    .hero-grid{grid-template-columns:repeat(12,1fr)}
+    .h-left{grid-column:1 / span 12}
+    .h-right{grid-column:1 / span 12;margin-top:18px}
+    .grid-3{grid-template-columns:1fr}
+    .nav-links{display:none}
+    .hamburger{display:block;background:transparent;border:none;color:var(--muted);font-size:22px}
+    .brand h1{font-size:15px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" role="navigation" aria-label="Navegación principal">
+  <div class="brand">
+    <div class="logo" aria-hidden>MP</div>
+    <div>
+      <h1>Microplásticos</h1>
+      <div style="font-size:12px;color:var(--muted)">El enemigo invisible</div>
+    </div>
+  </div>
+
+  <div class="nav-links" id="navLinks">
+    <a href="#que-son">¿Qué son?</a>
+    <a href="#impacto">Impacto</a>
+    <a href="#podcast" class="cta">Escuchar Podcast</a>
+    <button class="theme-toggle" id="themeToggle" title="Alternar tema">Modo</button>
+  </div>
+
+  <button class="hamburger" id="hamb" aria-label="Abrir menú">☰</button>
+</nav>
+
+<!-- HERO -->
+<header class="hero" role="banner">
+  <div class="hero-grid">
+    <div class="h-left" style="transform: translateZ(0)">
+      <div class="eyebrow">Podcast & Investigación</div>
+      <h2 class="title">Microplásticos: <span style="color:var(--accent)">el enemigo invisible</span></h2>
+      <p class="lead">Explora el alcance silencioso de las partículas plásticas que penetran océanos, especies y cadenas alimentarias. Escucha el episodio para conocer la historia completa.</p>
+
+      <div class="buttons">
+        <button class="btn btn-play" onclick="scrollToSection('podcast')">▶ Escuchar episodio</button>
+        <button class="btn btn-secondary" onclick="scrollToSection('soluciones')">Ver soluciones</button>
+      </div>
+
+      <!--<div style="margin-top:18px;color:var(--muted);font-size:13px">Diseño adaptativo.</div>-->
+    </div>
+
+    <div class="h-right">
+      <div class="card" aria-hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong style="font-size:15px">Informe</strong>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px">Tendencias y soluciones sobre microplásticos</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted)">2025</div>
+        </div>
+
+        <div class="wave-visual" style="margin-top:12px;position:relative">
+          <!-- canvas for decorative waves -->
+          <canvas id="waveCanvas" width="420" height="260" style="display:block"></canvas>
+
+          <!-- particle overlay -->
+          <canvas id="particles" width="420" height="260" aria-hidden></canvas>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between">
+          <div style="font-size:13px;color:var(--muted)">Partículas simuladas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main role="main">
+  <!-- WHAT -->
+  <section id="que-son" class="section" aria-labelledby="qtitle">
+    <h2 id="qtitle">¿Qué son los microplásticos?</h2>
+    <div class="grid-3" style="margin-top:12px">
+      <div class="card-sm">
+        <strong>Definición</strong>
+        <p style="margin-top:8px;color:var(--muted)">Fragmentos plásticos <em>&lt; 5 mm</em> y fibras que resultan de la fragmentación de objetos plásticos o de emisiones de textiles sintéticos.</p>
+      </div>
+      <div class="card-sm">
+        <strong>Origen</strong>
+        <p style="margin-top:8px;color:var(--muted)">Botellas, bolsas, microperlas, redes, desgaste de neumáticos y microfibras liberadas al lavar ropa sintética.</p>
+      </div>
+      <div class="card-sm">
+        <strong>Presencia</strong>
+        <p style="margin-top:8px;color:var(--muted)">Detectados en océanos, sal marina, agua potable y alimentos. Pueden bioacumular sustancias tóxicas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPACT -->
+  <section id="impacto" class="section" aria-labelledby="ititle">
+    <h2 id="ititle">Impacto en ecosistemas y salud</h2>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px">
+      <div style="flex:1;min-width:280px" class="card-sm">
+        <strong>Fauna marina</strong>
+        <p style="margin-top:8px;color:var(--muted)">Ingestión, obstrucción digestiva, disminución de reproducción y transporte de contaminantes.</p>
+      </div>
+
+      <div style="flex:1;min-width:280px" class="card-sm">
+        <strong>Cadena alimentaria</strong>
+        <p style="margin-top:8px;color:var(--muted)">Los microplásticos y las toxinas que llevan pueden ascender por la cadena trófica hasta humanos.</p>
+      </div>
+
+      <div style="flex:1;min-width:280px" class="card-sm">
+        <strong>Sociedad</strong>
+        <p style="margin-top:8px;color:var(--muted)">Pérdida de servicios ecosistémicos, pesca afectada y riesgos a la salud aún en estudio.</p>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div style="margin-top:18px" class="section card-sm">
+      <h3 style="margin-bottom:10px">Datos ilustrativos (simulación)</h3>
+      <div class="charts">
+        <div class="chart-card">
+          <canvas id="chart1" aria-label="Gráfico de origen de microplásticos" role="img"></canvas>
+        </div>
+        <div class="chart-card">
+          <canvas id="chart2" aria-label="Gráfico de presencia en ecosistemas" role="img"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PODCAST -->
+  <section id="podcast" class="section" aria-labelledby="ptitle">
+    <h2 id="ptitle">Podcast: Escucha el episodio completo</h2>
+    <p style="margin-top:8px;color:var(--muted)">Narración documental con efectos sonoros.</p>
+
+    <div style="margin-top:16px" class="player" role="region" aria-label="Reproductor de audio">
+      <button class="playbtn" id="playBtn" aria-pressed="false" title="Reproducir / Pausar">
+        <span id="playIcon">▶</span>
+      </button>
+
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div class="progress" id="progress" aria-label="Barra de progreso" role="progressbar" tabindex="0">
+          <div class="bar" id="progressBar" style="width:0%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;color:var(--muted)" id="statusText">Detenido</div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="time" id="curTime">00:00</div>
+            <div class="time" id="durTime">00:00</div>
+            <a id="downloadLink" href="podcast.mp3" download class="btn-secondary" style="padding:8px 10px;border-radius:8px;font-size:13px">Descargar</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden native audio for reliability -->
+      <audio id="audio" preload="metadata">
+        <source src="podcast.mp3" type="audio/mpeg">
+        Tu navegador no soporta el audio.
+      </audio>
+    </div>
+
+    <!-- Transcript snippet -->
+    <div style="margin-top:14px" class="card-sm">
+      <strong>Fragmento del guion</strong>
+      <p style="margin-top:8px;color:var(--muted)">"El océano… vasto, majestuoso y silencioso guardián de la vida. En sus corrientes, un invasor diminuto se esconde: los microplásticos..."</p>
+    </div>
+  </section>
+
+  <!-- SOLUTIONS -->
+  <section id="soluciones" class="section" aria-labelledby="stitle">
+    <h2 id="stitle">Soluciones: del individuo a la política pública</h2>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px">
+      <div class="card-sm" style="flex:1;min-width:280px">
+        <strong>Acciones personales</strong>
+        <ul style="margin-top:8px;color:var(--muted);line-height:1.6">
+          <li>Usar botellas y bolsas reutilizables.</li>
+          <li>Elegir ropa de fibras naturales o filtros para lavadora.</li>
+          <li>Evitar productos con microperlas y empaques innecesarios.</li>
+        </ul>
+      </div>
+
+      <div class="card-sm" style="flex:1;min-width:280px">
+        <strong>Acciones comunitarias</strong>
+        <ul style="margin-top:8px;color:var(--muted);line-height:1.6">
+          <li>Participar en limpiezas de ríos y playas.</li>
+          <li>Apoyar proyectos de reciclaje y economía circular.</li>
+        </ul>
+      </div>
+
+      <div class="card-sm" style="flex:1;min-width:280px">
+        <strong>Acciones institucionales</strong>
+        <ul style="margin-top:8px;color:var(--muted);line-height:1.6">
+          <li>Políticas que limiten plásticos problemáticos.</li>
+          <li>Incentivos a bioplásticos y diseño sostenible.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT / CTA -->
+  <section class="section" aria-labelledby="ctitle">
+    <h2 id="ctitle">¿Quieres colaborar?</h2>
+    <p style="margin-top:8px;color:var(--muted)">Si tienes datos, una iniciativa o quieres sumar, contáctanos: <a href="https://theoceancleanup.com/">theoceancleanup.com</a></p>
+  </section>
+
+  <footer>
+    © <span id="yr"></span> • Proyecto educativo sobre microplásticos.
+  </footer>
+</main>
+
+<!-- TO TOP -->
+<div class="to-top" id="toTop" title="Ir arriba" aria-hidden>
+  ↑
+</div>
+
+<script>
+/* ---------- INIT THEME ---------- */
+(function(){
+  const root = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const saved = localStorage.getItem('mp_theme');
+
+  function applyTheme(t){
+    if(t === 'light') root.setAttribute('data-theme','light');
+    else root.removeAttribute('data-theme');
+  }
+  const init = saved || (prefersDark ? 'dark' : 'light');
+  applyTheme(init);
+  themeToggle.addEventListener('click', ()=>{
+    const current = root.hasAttribute('data-theme') ? 'light' : 'dark';
+    const next = current === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    localStorage.setItem('mp_theme', next);
+  });
+})();
+
+/* ---------- NAV MOBILE ---------- */
+(function(){
+  const hamb = document.getElementById('hamb');
+  hamb.addEventListener('click', ()=>{
+    const nav = document.getElementById('navLinks');
+    if(nav.style.display === 'flex' || nav.style.display === '') {
+      nav.style.display = 'none';
+    } else {
+      nav.style.display = 'flex';
+      nav.style.flexDirection = 'column';
+      nav.style.alignItems = 'flex-end';
+      nav.style.gap = '12px';
+    }
+  });
+})();
+
+/* ---------- SCROLL TO ---------- */
+function scrollToSection(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- TO TOP ---------- */
+const toTop = document.getElementById('toTop');
+toTop.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+window.addEventListener('scroll', ()=> {
+  if(window.scrollY > 400) toTop.style.display = 'flex'; else toTop.style.display = 'none';
+});
+
+/* ---------- SET YEAR ---------- */
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+/* ---------- PLAYER LOGIC ---------- */
+(function(){
+  const audio = document.getElementById('audio');
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const progress = document.getElementById('progress');
+  const progressBar = document.getElementById('progressBar');
+  const curTime = document.getElementById('curTime');
+  const durTime = document.getElementById('durTime');
+  const statusText = document.getElementById('statusText');
+
+  function format(s){
+    if(isNaN(s)) return '00:00';
+    const m = Math.floor(s/60).toString().padStart(2,'0');
+    const sec = Math.floor(s%60).toString().padStart(2,'0');
+    return `${m}:${sec}`;
+  }
+
+  playBtn.addEventListener('click', ()=>{
+    if(audio.paused){
+      audio.play();
+    } else audio.pause();
+  });
+
+  audio.addEventListener('play', ()=>{
+    playIcon.textContent = '❚❚';
+    playBtn.setAttribute('aria-pressed','true');
+    statusText.textContent = 'Reproduciendo';
+  });
+  audio.addEventListener('pause', ()=>{
+    playIcon.textContent = '▶';
+    playBtn.setAttribute('aria-pressed','false');
+    statusText.textContent = 'Pausado';
+  });
+  audio.addEventListener('loadedmetadata', ()=> {
+    durTime.textContent = format(audio.duration);
+  });
+  audio.addEventListener('timeupdate', ()=>{
+    const pct = (audio.currentTime / audio.duration) * 100 || 0;
+    progressBar.style.width = pct + '%';
+    curTime.textContent = format(audio.currentTime);
+  });
+
+  // seek on click
+  progress.addEventListener('click', (e)=>{
+    const rect = progress.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const pct = Math.max(0, Math.min(1, x / rect.width));
+    audio.currentTime = pct * audio.duration;
+  });
+
+  // keyboard accessibility
+  progress.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowLeft') audio.currentTime = Math.max(0, audio.currentTime - 5);
+    if(e.key === 'ArrowRight') audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+  });
+
+})();
+
+/* ---------- WAVE VISUAL (canvas) ---------- */
+(function(){
+  const canvas = document.getElementById('waveCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = canvas.clientWidth;
+  let h = canvas.height = canvas.clientHeight;
+  let t = 0;
+
+  function resize(){
+    w = canvas.width = canvas.clientWidth;
+    h = canvas.height = canvas.clientHeight;
+  }
+  window.addEventListener('resize', resize);
+
+  function draw(){
+    t += 0.02;
+    ctx.clearRect(0,0,w,h);
+    // gradient water
+    const g = ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'rgba(96,165,250,0.08)');
+    g.addColorStop(1,'rgba(45,212,191,0.04)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,w,h);
+
+    // draw 3 sine waves
+    ctx.globalAlpha = 0.9;
+    for(let i=0;i<3;i++){
+      ctx.beginPath();
+      const amp = 6 + i*4;
+      const speed = 0.8 + i*0.4;
+      ctx.moveTo(0,h);
+      for(let x=0;x<=w;x++){
+        const y = (h*0.6) + Math.sin((x*0.02) + t*speed + i)*amp + i*8;
+        ctx.lineTo(x,y);
+      }
+      ctx.lineTo(w,h);
+      ctx.closePath();
+      ctx.fillStyle = i===0? 'rgba(255,255,255,0.03)' : i===1? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.01)';
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ---------- PARTICLES (microplastics) ---------- */
+(function(){
+  const canvas = document.getElementById('particles');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function fit(){
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+  }
+  fit(); window.addEventListener('resize', fit);
+
+  const particles = [];
+  const colors = ['#f0f9ff','#bff7ef','#ffd6a5','#bde0fe','#c7f9ff','#d1fae5'];
+  for(let i=0;i<80;i++){
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*3+0.7,
+      vx: (Math.random()-0.5)*0.3,
+      vy: Math.random()*0.4+0.05,
+      col: colors[Math.floor(Math.random()*colors.length)],
+      sway: Math.random()*0.02
+    });
+  }
+
+  function step(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.x += p.vx + Math.sin(p.sway * performance.now()*0.002);
+      p.y += p.vy;
+      if(p.y > canvas.height + 6){ p.y = -6; p.x = Math.random()*canvas.width; }
+      if(p.x < -10) p.x = canvas.width+10;
+      if(p.x > canvas.width+10) p.x = -10;
+      ctx.beginPath();
+      ctx.fillStyle = p.col;
+      ctx.globalAlpha = 0.95;
+      ctx.ellipse(p.x,p.y,p.r,p.r*0.8,0,0,Math.PI*2);
+      ctx.fill();
+    });
+    requestAnimationFrame(step);
+  }
+  step();
+})();
+
+/* ---------- SIMPLE ANIMATED BARS (charts) ---------- */
+(function(){
+  function drawBarCanvas(id, data, labels, colors){
+    const c = document.getElementById(id);
+    if(!c) return;
+    const ctx = c.getContext('2d');
+    function resize(){
+      c.width = c.clientWidth;
+      c.height = c.clientHeight;
+    }
+    resize(); window.addEventListener('resize', resize);
+    let anim = 0;
+    function render(){
+      anim = Math.min(1, anim + 0.02);
+      ctx.clearRect(0,0,c.width,c.height);
+      const w = c.width, h = c.height;
+      const pad = 30;
+      const barW = (w - pad*2) / data.length * 0.6;
+      data.forEach((val,i)=>{
+        const x = pad + (i*(w-pad*2)/data.length) + ((w/data.length - barW)/2);
+        const max = Math.max(...data);
+        const hh = (val / max) * (h - pad*2) * anim;
+        ctx.fillStyle = colors[i] || 'rgba(96,165,250,0.8)';
+        roundRect(ctx, x, h-pad-hh, barW, hh, 6, true, false);
+        // label
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.fillText(labels[i], x, h - 8);
+        // value small
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.font = '500 12px Inter, sans-serif';
+        ctx.fillText(Math.round(val)+'%', x, h-pad-hh-8);
+      });
+      if(anim < 1) requestAnimationFrame(render);
+    }
+    render();
+    function roundRect(ctx, x, y, w, h, r, fill, stroke){
+      if (typeof stroke === 'undefined') stroke = true;
+      if (typeof r === 'undefined') r = 5;
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.arcTo(x+w, y, x+w, y+h, r);
+      ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r);
+      ctx.arcTo(x, y, x+w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+  }
+
+  // sample data (illustrative)
+  drawBarCanvas('chart1',[40,25,20,15], ['Desechos','Textil','Neumáticos','Microperlas'], ['#60a5fa','#2dd4bf','#ffd166','#f6a5c0']);
+  drawBarCanvas('chart2',[55,30,15], ['Superficie','Sedimentos','Fauna'], ['#2dd4bf','#60a5fa','#ffd166']);
+})();
+
+/* ---------- SIMPLE PARALLAX ON SCROLL ---------- */
+(function(){
+  const hero = document.querySelector('.hero');
+  window.addEventListener('scroll', ()=>{
+    const y = window.scrollY;
+    // gentle parallax transforms
+    hero.style.transform = `translateY(${y*0.03}px)`;
+  });
+})();
+
+/* ---------- INTERSECTION APPEAR ---------- */
+(function(){
+  const sections = document.querySelectorAll('main .section');
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting) e.target.style.transform='translateY(0)', e.target.style.opacity=1, e.target.style.transition='transform 600ms ease, opacity 600ms ease';
+      else e.target.style.opacity=0;
+    });
+  }, {threshold:0.12});
+  sections.forEach(s=> {
+    s.style.opacity=0; s.style.transform='translateY(24px)';
+    io.observe(s);
+  });
+})();
+</script>
+
+</body>
+</html>
